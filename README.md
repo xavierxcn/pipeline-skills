@@ -42,6 +42,26 @@ verification) completed on a scratch repo. Record:
 
 ## Install
 
+**One-click, natural language (recommended).** Paste one line to your AI
+agent — Claude Code, Codex, Cursor, or any agent that can fetch a URL and
+run shell commands — and it does the rest:
+
+> Install the pipeline-skills workflow: <this repository's GitHub URL> —
+> read its INSTALL.md and follow it exactly.
+
+中文版：
+
+> 安装 pipeline-skills 工作流：<本仓库的 GitHub 地址>——读它的 INSTALL.md
+> 并严格照做。
+
+The agent resolves the clone URL, installs missing prerequisites (`bd`,
+superpowers, gstack `review`), clones to a permanent location, symlinks all
+9 skills, and verifies the result with `check-upstream.sh`. The full
+procedure is written for agents in [INSTALL.md](INSTALL.md).
+
+**Manual.** Clone this repository to a permanent location (symlinks point
+back into the checkout), then:
+
 ```bash
 ./install.sh
 ```
