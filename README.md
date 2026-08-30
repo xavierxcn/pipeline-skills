@@ -19,6 +19,13 @@ never rewritten. See [METHODOLOGY.md](METHODOLOGY.md) for the full
 eight-ring pipeline (Chinese), degradation rules, and the ring-to-skill
 mapping table.
 
+> **Verified 2026-08-30** — full-chain walkthrough passed (Task 11):
+`./install.sh` links all 9 skills, `./check-upstream.sh` exits 0 with no
+UNREGISTERED, and a real end-to-end run (intake → grill → spec → slicing →
+AFK/HITL execution → dual-review → `--no-ff` merge → handoff → takeover
+verification) completed on a scratch repo. Record:
+`.superpowers/sdd/2026-08-30-pipeline-skills/task-11-report.md`.
+
 ## Skills
 
 | # | Skill | Purpose |

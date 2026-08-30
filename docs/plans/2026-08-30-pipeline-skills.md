@@ -591,3 +591,9 @@ Expected: 全绿。`--no-ff` 合回 develop，推送，`bd close`，清理 workt
 - **Spec 覆盖**：spec ④执行顺序 + ⑤上游跟踪 ↔ Task 1-12 全覆盖（脚手架+漂移检测=T1，八个内容 skill=T2-T9，upstream-sync=T10，整链验收=T11，回接=T12）。
 - **占位符**：各 skill 正文只规定结构与要点而非全文——这是 writing-skills 铁律要求（GREEN 正文必须响应 RED 观察，预写正文=违规），非占位符；场景 prompt 与 frontmatter 均已给出实际内容。
 - **类型一致**：切片格式（T4 Produces）与 afk-loop 消费（T6 Consumes）、审查输出（T7 Produces）与演练验收（T11）一致；决策记录路径 T3 与 slicing 消费一致；lock 格式（T1 Step 6）与全局登记约束、upstream-sync 消费（T10）一致。
+
+## Errata
+
+- 2026-08-30（Task 11 补记）：Task 7 brief 中 "gstack review" 实际实现为
+  "**REQUIRED SUB-SKILL:** Use review"——用上游 skill 实名（`~/.claude/skills/review`）
+  以满足 check-upstream.sh 的 `Use [a-z0-9:-]+` 提取正则约束，controller 已批准。

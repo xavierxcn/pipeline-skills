@@ -25,7 +25,9 @@ description: Use when executing a ticket labeled AFK without human supervision, 
 1. **需求歧义 (ambiguity)**：验收标准无法执行判定，或实现口径需要
    自定；
 2. **同一测试连续失败 3 次**：即触发，无论失败输出是否相似——"几乎相同"只是典型特征，不是限定条件；
-3. **需触碰切片声明范围 (declared scope) 外的文件**：范围错了是重新
+3. **需触碰切片声明范围 (declared scope) 外的文件**：声明范围 = 切片
+   五字段中"垂直范围"枚举到文件/目录粒度的清单（口径见
+   `slicing-tickets`）；diff 涉清单外路径即命中。范围错了是重新
    切片的事，不是执行者的事；
 4. **涉计费口径 / 鉴权 / 数据删除 / 对外契约 (public contract)**：对外
    契约 = API 语义、公开数据格式。切片标了 AFK 也不接——标错的是

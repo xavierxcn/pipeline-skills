@@ -33,8 +33,9 @@ description: Use when context is running low, ending a session mid-task, resumin
 
 ## 接手（进场方）
 
-先读交接文件，再 `bd show <id>` 核对任务状态；两者不一致以 bd 为准，
-并把差异写回交接文件。**不从聊天回忆恢复现场**：压缩后的聊天是
+先 `bd prime` 注入持久记忆定位交接文件，读后再 `bd show <id>` 核对
+任务状态、`bd list` 检索相关任务；两者不一致以 bd 为准，并把差异
+写回交接文件。**不从聊天回忆恢复现场**：压缩后的聊天是
 残缺的，按残缺记忆动手 = 在错误前提上继续。
 
 ## 借口表

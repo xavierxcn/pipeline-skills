@@ -17,7 +17,9 @@ description: Use when breaking a spec into executable tickets, preparing work fo
    没有一片能提前验收，返工与等待全部后置。
 2. **每片必含五字段**，缺一不可交付：
    - 标题：动词短语，说清用户得到什么；
-   - 垂直范围：本片覆盖哪条用户路径、穿透到哪层；
+   - 垂直范围：本片覆盖哪条用户路径、穿透到哪层，并枚举到文件/
+     目录粒度（如 `app/reply.py`、`tests/`）——下游 `afk-loop` 据此
+     清单判定"范围外文件"；
    - 验收标准 (acceptance criteria)：可执行判定的语句——执行什么操作/
      命令、观察到什么结果即算通过；"单测通过"不是验收标准；
    - `HITL` 或 `AFK` 标注 + 一句理由；
