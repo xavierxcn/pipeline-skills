@@ -27,6 +27,44 @@ AFK/HITL execution → dual-review → `--no-ff` merge → handoff → takeover
 verification) completed on a scratch repo. Record:
 `.superpowers/sdd/2026-08-30-pipeline-skills/task-11-report.md`.
 
+## Philosophy
+
+**HITL at the edges, autonomy in the middle.** Humans engage only where
+judgment is irreplaceable — grilling the requirements until every decision
+point has an owner, and reviewing the diff against both spec and standards.
+Everything between those two ends runs on slice autonomy.
+
+Four commitments make that work:
+
+- **Slice-level HITL/AFK classification.** Autonomy is decided per vertical
+  slice, not per task. Billing/data red lines concentrate in a few modules,
+  so inside one task "change the billing formula" stays HITL while "add
+  missing tests" goes AFK. Every slice carries its label and the rationale.
+- **No task, no work.** Beads is the intake of record (`bd ready` /
+  `bd create`); even clarifying a requirement happens inside a task. The
+  only degradation is a pure doc typo — and it still creates the bead first.
+- **Discipline is global, not per-step.** Worktree rules (never commit
+  directly to main/develop, `--no-ff` merges), context budget, and session
+  handoffs apply to every slice, every session.
+- **Reference, never rewrite.** This is a thin layer: superpowers writes
+  specs and runs TDD, gstack reviews and deploys. `upstream.lock` +
+  `check-upstream.sh` keep those references honest — drift is a signal,
+  never silently absorbed.
+
+```mermaid
+flowchart TD
+    A["1 intake — beads first"] --> B["2 grill — align by questioning"]
+    B --> C["3 spec — written, with acceptance criteria"]
+    C --> D["4 slice — vertical slices + HITL/AFK labels"]
+    D --> E{"5 implement"}
+    E -->|"HITL slice"| F["paired worktree + TDD"]
+    E -->|"AFK slice"| G["Ralph loop, escalates on red lines"]
+    F --> H["6 dual-review — Spec + Standards axes"]
+    G --> H
+    H --> I["7 merge & release — --no-ff into develop"]
+    I --> J["8 handoff — session file + bd close"]
+```
+
 ## Skills
 
 | # | Skill | Purpose |
@@ -73,6 +111,40 @@ when `~/.claude` exists. Symlinks, not copies — this repository stays the
 single source of truth. Existing non-symlink entries are never overwritten.
 Remove with `./uninstall.sh` (only symlinks pointing back into this
 repository's `skills/` are removed).
+
+## Usage
+
+One-time per project, so beads can track the work:
+
+```bash
+bd init
+```
+
+Then just describe the work in natural language. The `pipeline` skill
+routes by state — you never name the steps:
+
+> **You:** Add a usage-based discount feature to the billing module.
+> **Agent:** creates a bead (intake) → grills you until every decision has
+> an owner (`grill-alignment`) → writes the spec (superpowers
+> `writing-plans`) → cuts vertical slices with HITL/AFK labels
+> (`slicing-tickets`) → implements each slice (paired TDD or `afk-loop`) →
+> reviews the diff on both axes (`dual-review`) → merges `--no-ff`
+> (`worktree-discipline`) → writes the handoff file and closes the bead
+> (`session-handoff`).
+
+Interrupt anytime — the next session reads the handoff file and resumes
+where you left off. Small fixes degrade gracefully: a pure typo still gets
+a bead (with "直接改" noted in its description) but skips
+grill/spec/slicing — never implementation, review, or merge.
+
+You can also invoke any skill directly by name ("use `dual-review` on this
+diff"), and maintain the install itself:
+
+| Task | Command |
+|------|---------|
+| Update | `cd ~/code/pipeline-skills && git pull && ./install.sh` |
+| Health check | `./check-upstream.sh` |
+| Uninstall | `./uninstall.sh` |
 
 ## Upstream drift
 
