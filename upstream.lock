@@ -3,6 +3,7 @@
 # watch: https://github.com/mattpocock/skills  grill-alignment 的协议灵感源，人工评估吸收
 # watch: superpowers 更新  TDD/writing-plans 引用语义
 pipeline|cli|bd|bd|-|2026-08-30
+slicing-tickets|cli|bd|bd|-|2026-08-30
 
 pipeline|skill|superpowers:writing-plans|~/.agents/skills/superpowers/writing-plans/SKILL.md|sha256:90056bad3d5f196fa7c9fec0ffe592e6d9c86bc983e406642a51d1a4198b7024|2026-08-30
 pipeline|skill|superpowers:test-driven-development|~/.agents/skills/superpowers/test-driven-development/SKILL.md|sha256:7dee67b4af6bdccc7a914ca34533184d64592d0f5b23aeae631538168db14994|2026-08-30
