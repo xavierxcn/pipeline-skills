@@ -1,4 +1,5 @@
 # pipeline-skills
+**English** | [简体中文](README.zh-CN.md)
 
 A cross-project skills repository that codifies a HITL-at-edges delivery
 pipeline: humans engage only at the two ends — alignment (grilling the
@@ -46,13 +47,13 @@ verification) completed on a scratch repo. Record:
 agent — Claude Code, Codex, Cursor, or any agent that can fetch a URL and
 run shell commands — and it does the rest:
 
-> Install the pipeline-skills workflow: <this repository's GitHub URL> —
-> read its INSTALL.md and follow it exactly.
+> Install the pipeline-skills workflow: https://github.com/xavierxcn/pipeline-skills
+> — read its INSTALL.md and follow it exactly.
 
 中文版：
 
-> 安装 pipeline-skills 工作流：<本仓库的 GitHub 地址>——读它的 INSTALL.md
-> 并严格照做。
+> 安装 pipeline-skills 工作流：https://github.com/xavierxcn/pipeline-skills ——读它的
+> INSTALL.md 并严格照做。
 
 The agent resolves the clone URL, installs missing prerequisites (`bd`,
 superpowers, gstack `review`), clones to a permanent location, symlinks all
