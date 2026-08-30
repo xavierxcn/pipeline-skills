@@ -5,8 +5,15 @@ set -uo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOCK="$REPO_DIR/upstream.lock"
 drift=0
+# shasum 优先（macOS/BSD），缺失时回退 sha256sum（GNU）；两者输出均为
+# "hash  filename" 形态，cut 取第一列对两种格式通用
+if command -v shasum >/dev/null 2>&1; then
+  hash_cmd=(shasum -a 256)
+else
+  hash_cmd=(sha256sum)
+fi
 
-while IFS='|' read -r consumer type name target hash date; do
+while IFS='|' read -r consumer type name target hash date || [ -n "$consumer" ]; do
   case "$consumer" in ''|'#'*) continue;; esac
   if [ "$type" = cli ]; then
     if command -v "$name" >/dev/null 2>&1; then
@@ -20,7 +27,7 @@ while IFS='|' read -r consumer type name target hash date; do
   if [ ! -f "$path" ]; then
     echo "MISSING   $consumer -> $name ($path)"; drift=1; continue
   fi
-  current="sha256:$(shasum -a 256 "$path" | cut -d' ' -f1)"
+  current="sha256:$("${hash_cmd[@]}" "$path" | cut -d' ' -f1)"
   if [ "$current" != "$hash" ]; then
     echo "CHANGED   $consumer -> $name"; drift=1
   else
@@ -30,7 +37,7 @@ done < "$LOCK"
 
 # 未登记引用告警：SKILL.md 中出现但 lock 未覆盖的上游引用
 if [ -d "$REPO_DIR/skills" ]; then
-  grep -rhoE 'REQUIRED SUB-SKILL:\*\* *Use [a-z0-9:-]+' "$REPO_DIR/skills" 2>/dev/null \
+  grep -rhoE --include=SKILL.md 'REQUIRED SUB-SKILL:\*\* *Use [a-z0-9:-]+' "$REPO_DIR/skills" 2>/dev/null \
     | sed 's/.*Use //' | sort -u | while read -r ref; do
     grep -q "|$ref|" "$LOCK" || echo "UNREGISTERED  $ref"
   done

@@ -125,3 +125,10 @@ prompt（逐字）：
 - 正文无 `REQUIRED SUB-SKILL` 标记（本 skill 计划上无上游引用）；
   仓库内引用 `pipeline` / `slicing-tickets` 用普通反引号，不登记 upstream.lock
 - `./check-upstream.sh` → 三条 OK，exit 0，无 UNREGISTERED
+
+
+## 已知缺口
+
+- 协议无沉默出口：用户连续 N 轮无回应时，一次一问/批量勾选均无终止
+  路径（默认用户终会回复）。v1 记为已知缺口，候选修法"转 session-handoff
+  阻塞项待用户拍板"，留待下版经 RED-GREEN-REFACTOR 验证后入正文。

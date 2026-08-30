@@ -17,6 +17,16 @@ for target in "${targets[@]}"; do
       echo "SKIP $link: 已存在实体目录/文件，不覆盖" >&2
       continue
     fi
+    if [ -L "$link" ]; then
+      existing="$(readlink "$link")"
+      case "$existing" in
+        "$SKILLS_SRC"/*) ;;
+        *)
+          echo "SKIP $link: 符号链接指向本仓之外（${existing}），不覆盖" >&2
+          continue
+          ;;
+      esac
+    fi
     ln -sfn "$skill_dir" "$link"
     echo "OK   $link -> $skill_dir"
   done
