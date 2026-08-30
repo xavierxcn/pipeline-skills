@@ -46,6 +46,8 @@ pipeline-skills/
   skills/<name>/SKILL.md    # 8 个 skill，扁平命名空间
   install.sh                # 幂等安装：symlink 到 ~/.agents/skills/
   uninstall.sh
+  upstream.lock             # 上游引用登记（管道分隔，机器可校验）
+  check-upstream.sh         # 漂移检测：存在性 + hash 比对 + 未登记引用告警
 ```
 
 - `install.sh`：对每个 `skills/<name>/` 在 `~/.agents/skills/<name>` 建符号链接；
@@ -67,8 +69,9 @@ pipeline-skills/
 | 6 | `worktree-discipline` | 分支纪律：禁直改 main/develop、worktree 命名、`--no-ff` 合并、清理、bd 状态流转 | beads |
 | 7 | `session-handoff` | 交接文件：已完成/进行中/决策记录/下一步，供新会话接手 | beads（`bd remember`） |
 | 8 | `context-budget` | 上下文预算：主会话保持 lean，探索派子 agent，何时开新会话 | harness task/hub |
+| 9 | `upstream-sync` | 上游变更响应：解读 drift 报告、判断影响面、标记需重测的 skill、更新 lock | check-upstream.sh |
 
-原则：`pipeline` 是唯一频繁加载者，只路由；`afk-loop` 风险最高，红线清单最严、
+- `pipeline` 是唯一频繁加载者，只路由；`afk-loop` 风险最高，红线清单最严、
 压力测试最多；触发词覆盖中英双语症状。
 
 ## ④ 编写流程与验证
@@ -104,14 +107,32 @@ RED-GREEN-REFACTOR，禁止批量写完再测：
 
 ### 交付物
 
-- `~/code/pipeline-skills/` git 仓库：8 个测试过的 skill + 安装脚本
+- `~/code/pipeline-skills/` git 仓库：9 个测试过的 skill + 安装脚本 + 上游跟踪机制
 - 每个 skill 目录附 `testing.md` 记录基线观察
 - YanHanHan AGENTS.md 一行引用改动
+
+## ⑤ 上游跟踪（引用登记 + 漂移检测）
+
+薄层决策的固有代价：引用上游 skill 即继承其行为漂移（改名/改行为/删 skill 会
+静默失效）。对策三件套：
+
+- **登记**：每个 skill 的 `REQUIRED SUB-SKILL` 引用写入 `upstream.lock`
+  （管道分隔：`引用方|类型|名称|路径或命令|登记hash|登记日期`）。
+  skill 类记录上游 SKILL.md 的 sha256；CLI 类（bd）只登记存在性。
+  `# watch:` 注释行登记灵感追踪源（mattpocock/skills changelog 等），
+  仅供人工评估吸收，脚本跳过。
+- **检测**：`check-upstream.sh` 核验每条引用——MISSING（断链）、
+  CHANGED（hash 漂移）、OK；并扫描全仓库 SKILL.md 找出未登记的引用
+  （UNREGISTERED 告警）。任一条目非 OK 则退出码非零。
+- **响应**：drift 由 `upstream-sync` skill 承接——先读上游变更内容判断
+  是否影响引用语义，影响则标记受影响 skill 重跑 RED-GREEN-REFACTOR，
+  确认后才更新 lock 的 hash 与日期。**禁止不看变更直接刷新 hash。**
 
 ## 自检记录
 
 - 占位符：无 TBD/TODO。
-- 一致性：skill 清单 8 个与主干八环对应（intake/合并发布由 beads、deploy-prod 等
-  现有能力承接，不单设 skill，已在边界中说明）。
-- 范围：v1 限定 8 个 skill + 脚手架 + 整链验收；不做 Sandcastle 式并行编排框架。
+- 一致性：skill 清单 9 个与主干八环对应（intake/合并发布由 beads、deploy-prod 等
+  现有能力承接，不单设 skill；upstream-sync 是维护向 skill，不在主干环上）。
+- 范围：v1 限定 9 个 skill + 脚手架 + 上游跟踪机制 + 整链验收；
+  不做 Sandcastle 式并行编排框架。
 - 歧义消解：HITL/AFK 分类粒度明确为切片级；安装用符号链接；任务追踪 beads 硬依赖。

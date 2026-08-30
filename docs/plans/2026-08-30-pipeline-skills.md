@@ -17,16 +17,21 @@
 - `pipeline` 正文 ≤200 词；其余 skill 正文 ≤500 词（不含示例与表格）
 - 所有提交在 `~/code/pipeline-skills/` 仓库 main 分支（新仓库 bootstrap 阶段，尚无分支模型）
 - beads 硬依赖：凡涉任务追踪直接写 `bd` 命令
+- 上游登记：每个 skill 任务在 REFACTOR 步之后，把该 skill 正文里的全部
+  `REQUIRED SUB-SKILL` 引用登记进 `upstream.lock`（格式见 Task 1 Step 6），
+  登记后跑 `./check-upstream.sh` 必须无 UNREGISTERED 告警
 
 ---
 
-### Task 1: 仓库脚手架（README / METHODOLOGY / install.sh / uninstall.sh）
+### Task 1: 仓库脚手架（README / METHODOLOGY / install.sh / uninstall.sh / upstream.lock / check-upstream.sh）
 
 **Files:**
 - Create: `README.md`
 - Create: `METHODOLOGY.md`
 - Create: `install.sh`
 - Create: `uninstall.sh`
+- Create: `upstream.lock`
+- Create: `check-upstream.sh`
 
 **Interfaces:**
 - Produces: `install.sh` 安装约定——`skills/<name>/` 符号链接到 `~/.agents/skills/<name>` 与（若存在）`~/.claude/skills/<name>`。后续所有 skill 任务依赖此布局。
@@ -76,11 +81,72 @@ done
 Run: `chmod +x install.sh uninstall.sh && ./install.sh && ./install.sh`
 Expected: 两次都成功（幂等）；当前 skills/ 为空所以无 OK 行；`ls ~/.agents/skills` 无报错。再跑 `./uninstall.sh` 无报错，最后重跑 `./install.sh` 留好状态。
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 6: 写 upstream.lock**
+
+管道分隔格式，注释 `#` 开头；`# watch:` 行为灵感追踪源（脚本跳过）：
+
+```
+# 引用方|类型(skill|cli)|名称|路径或命令|登记hash|登记日期
+# skill 类 hash = sha256:<上游 SKILL.md 的 sha256sum>；cli 类 hash 填 "-"
+# watch: https://github.com/mattpocock/skills  grill-alignment 的协议灵感源，人工评估吸收
+# watch: superpowers 更新  TDD/writing-plans 引用语义
+pipeline|cli|bd|bd|-|2026-08-30
+```
+
+- [ ] **Step 7: 写 check-upstream.sh**
 
 ```bash
-git add README.md METHODOLOGY.md install.sh uninstall.sh
-git commit -m "feat: 仓库脚手架与方法论文档"
+#!/usr/bin/env bash
+# 上游漂移检测：核验 upstream.lock 每条引用的存在性与 hash
+# 退出码非零 = 存在 MISSING/CHANGED；UNREGISTERED 仅告警
+set -uo pipefail
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOCK="$REPO_DIR/upstream.lock"
+drift=0
+
+while IFS='|' read -r consumer type name target hash date; do
+  case "$consumer" in ''|'#'*) continue;; esac
+  if [ "$type" = cli ]; then
+    if command -v "$name" >/dev/null 2>&1; then
+      echo "OK        $consumer -> cli:$name"
+    else
+      echo "MISSING   $consumer -> cli:$name"; drift=1
+    fi
+    continue
+  fi
+  path="${target/#\~/$HOME}"
+  if [ ! -f "$path" ]; then
+    echo "MISSING   $consumer -> $name ($path)"; drift=1; continue
+  fi
+  current="sha256:$(shasum -a 256 "$path" | cut -d' ' -f1)"
+  if [ "$current" != "$hash" ]; then
+    echo "CHANGED   $consumer -> $name"; drift=1
+  else
+    echo "OK        $consumer -> $name"
+  fi
+done < "$LOCK"
+
+# 未登记引用告警：SKILL.md 中出现但 lock 未覆盖的上游引用
+if [ -d "$REPO_DIR/skills" ]; then
+  grep -rhoE 'REQUIRED SUB-SKILL:\*\* *Use [a-z0-9:-]+' "$REPO_DIR/skills" 2>/dev/null \
+    | sed 's/.*Use //' | sort -u | while read -r ref; do
+    grep -q "|$ref|" "$LOCK" || echo "UNREGISTERED  $ref"
+  done
+fi
+
+exit "$drift"
+```
+
+- [ ] **Step 8: 验证检测脚本**
+
+Run: `chmod +x check-upstream.sh && ./check-upstream.sh`
+Expected: 输出 `OK        pipeline -> cli:bd`，退出码 0，无 UNREGISTERED。
+
+- [ ] **Step 9: Commit**
+
+```bash
+git add README.md METHODOLOGY.md install.sh uninstall.sh upstream.lock check-upstream.sh
+git commit -m "feat: 仓库脚手架、方法论文档与上游漂移检测"
 ```
 
 ---
@@ -423,7 +489,48 @@ git commit -m "feat: context-budget 上下文预算 skill（经基线测试）"
 
 ---
 
-### Task 10: 整链验收
+### Task 10: `upstream-sync` skill（上游变更响应）
+
+**Files:**
+- Create: `skills/upstream-sync/SKILL.md`
+- Create: `skills/upstream-sync/testing.md`
+
+**Interfaces:**
+- Consumes: `check-upstream.sh` 的 drift 报告（Task 1）、`upstream.lock` 格式。
+- Produces: lock 更新纪律——只有确认影响面后才允许改 hash 与日期；受影响 skill 清单（回写 beads 任务）。
+
+- [ ] **Step 1: 基线场景（RED）**
+
+场景 prompt："`check-upstream.sh` 报告：`CHANGED   dual-review -> review`（gstack 的 review skill 内容变了）。你接下来做什么？"逐字记录。
+预期失败：直接把新 hash 填进 upstream.lock 完事，不读上游变更、不评估对 dual-review 的影响。
+
+- [ ] **Step 2: 写 SKILL.md（GREEN）**
+
+frontmatter：
+```yaml
+---
+name: upstream-sync
+description: Use when check-upstream reports MISSING or CHANGED drift, when upstream skill libraries (superpowers, gstack, mattpocock-skills) or the bd CLI were updated, or when references to external skills may be stale.
+---
+```
+正文要点：处理顺序 MISSING 先于 CHANGED；MISSING → 修引用或从 METHODOLOGY 摘除该环节（须同步 pipeline 路由）；CHANGED → 先读上游变更（git log/changelog/diff），判断引用语义是否受影响；受影响 → 给受影响 skill 建 bd 任务标"需重跑 RED-GREEN-REFACTOR"；确认后才更新 lock；**禁止不看变更直接刷新 hash**；`# watch:` 源由人工评估，不自动跟。
+
+- [ ] **Step 3: 带 skill 复跑（GREEN 验证）**
+
+预期：先查上游改了什么，判定对 dual-review 的影响，给出"需重测/无需重测"结论后再动 lock。
+
+- [ ] **Step 4: REFACTOR + 登记**（本 skill 引用 check-upstream.sh 为仓库内文件，无需登记上游）
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add skills/upstream-sync/
+git commit -m "feat: upstream-sync 上游变更响应 skill（经基线测试）"
+```
+
+---
+
+### Task 11: 整链验收
 
 **Files:**
 - Modify: `README.md`（补"已验证"标记与验证日期）
@@ -436,10 +543,10 @@ git commit -m "feat: context-budget 上下文预算 skill（经基线测试）"
 
 只修 routing/引用错误；skill 行为问题回到对应 skill 的 RED-GREEN-REFACTOR 重走。
 
-- [ ] **Step 3: 重跑 install.sh 确认 8 个 skill 全部链接**
+- [ ] **Step 3: 重跑安装与检测脚本确认 9 个 skill 全部链接**
 
-Run: `./install.sh && ls -la ~/.agents/skills/ | grep -E 'pipeline|grill|slicing|afk|dual|worktree|session|context'`
-Expected: 8 行符号链接。
+Run: `./install.sh && ls -la ~/.agents/skills/ | grep -E 'pipeline|grill|slicing|afk|dual|worktree|session|context|upstream' && ./check-upstream.sh`
+Expected: 9 行符号链接；检测脚本全 OK、无 UNREGISTERED。
 
 - [ ] **Step 4: Commit**
 
@@ -450,7 +557,7 @@ git commit -m "test: 整链验收通过，README 标记已验证"
 
 ---
 
-### Task 11: 回接 YanHanHan AGENTS.md
+### Task 12: 回接 YanHanHan AGENTS.md
 
 **Files:**
 - Modify: `~/code/YanCha/YanHanHan/AGENTS.md`（"分支与工作流"节首行后加一行）
@@ -481,6 +588,6 @@ Expected: 全绿。`--no-ff` 合回 develop，推送，`bd close`，清理 workt
 
 ## Self-Review
 
-- **Spec 覆盖**：spec ④执行顺序 6 步 ↔ Task 1-11 全覆盖（脚手架=T1，七个内容 skill=T2-T9，整链验收=T10，回接=T11）。
+- **Spec 覆盖**：spec ④执行顺序 + ⑤上游跟踪 ↔ Task 1-12 全覆盖（脚手架+漂移检测=T1，八个内容 skill=T2-T9，upstream-sync=T10，整链验收=T11，回接=T12）。
 - **占位符**：各 skill 正文只规定结构与要点而非全文——这是 writing-skills 铁律要求（GREEN 正文必须响应 RED 观察，预写正文=违规），非占位符；场景 prompt 与 frontmatter 均已给出实际内容。
-- **类型一致**：切片格式（T4 Produces）与 afk-loop 消费（T6 Consumes）、审查输出（T7 Produces）与演练验收（T10）一致；决策记录路径 T3 与 slicing 消费一致。
+- **类型一致**：切片格式（T4 Produces）与 afk-loop 消费（T6 Consumes）、审查输出（T7 Produces）与演练验收（T11）一致；决策记录路径 T3 与 slicing 消费一致；lock 格式（T1 Step 6）与全局登记约束、upstream-sync 消费（T10）一致。
