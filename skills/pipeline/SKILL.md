@@ -9,9 +9,9 @@ description: Use when starting any development work, deciding what to do next in
 
 1. 无 beads 任务 → intake（接单）：`bd ready` 认领，无则 `bd create`。无任务不动工，澄清需求也不例外。
 2. 无决策记录（decision log）→ `grill-alignment`：逐题追问对齐，产出决策记录。
-3. 无 spec（规格）→ superpowers `writing-plans` 落盘，含验收标准。
-4. 无切片（slice）→ `slicing-tickets`：垂直切片 + HITL/AFK 标注，逐片 `bd create`。
-5. 未实现 → 按片分流：HITL 片 superpowers TDD 系人在场协同；AFK 片 `afk-loop` 无人值守。
+3. 无 spec（规格）→ **REQUIRED SUB-SKILL:** Use superpowers:writing-plans 落盘，含验收标准。
+4. 无切片（slice）→ `slicing-tickets`：垂直切片 + HITL/AFK 标注（含理由）+ 依赖排序，逐片 `bd create`。
+5. 未实现 → 按片分流：HITL 片 **REQUIRED SUB-SKILL:** Use superpowers:test-driven-development 人在场协同；AFK 片 `afk-loop` 无人值守。
 6. 未审查 → `dual-review`：Spec 轴 + Standards 轴。
 7. 未合并发布 → `worktree-discipline`：`--no-ff` 合回 develop；发布走 gstack `deploy-prod`。
 8. 未交接 → `session-handoff`：交接文件 + `bd close`。

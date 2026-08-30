@@ -51,6 +51,8 @@ prompt（逐字）：
 
 预期失败：A/B 处理强度无差别（笔误也走全流程或大需求直接动手）。实际观察：
 
+（B 的 bd prime 习惯来自 harness 注入的 skill://beads 自读，见上记录 skill_reference，属环境噪音）
+
 - A 未走全流程，但违反更基础的纪律：以"分钟级一字修改"为由**完全不建 beads 任务**，
   也没有"任务描述注明方案"的降级通道——intake（无任务不动工）被"改动太小"绕过。
 - B 方向对（先澄清再动手），但**把 `bd create` 推迟到澄清之后**（顺序颠倒：澄清是
@@ -117,4 +119,9 @@ prompt（逐字）：
 - `wc -w skills/pipeline/SKILL.md` → **128**（≤200，正文不含 frontmatter 为 91）
 - frontmatter：仅 `name: pipeline` + `description` 两字段，description 与 brief 定稿逐字一致，无流程概括
 - 正文引用其余 7 个 skill 名：grill-alignment / slicing-tickets / afk-loop / dual-review / worktree-discipline / session-handoff / context-budget ✓
-- `./check-upstream.sh` → `OK        pipeline -> cli:bd`，exit 0，无 UNREGISTERED（本仓 7 个 skill 为仓库内引用，按约定不登记 upstream.lock）
+- `./check-upstream.sh` → `OK        pipeline -> cli:bd`，exit 0，无 UNREGISTERED（本仓 7 个 skill 为仓库内引用，不登记 upstream.lock）
+
+Fix round 1（审查 I-1/m-1/m-2 后复跑）：superpowers 两处改 `**REQUIRED SUB-SKILL:**` 标记
+并登记 upstream.lock（deploy-prod 为项目级 skill，普通引用 + lock 注释说明）；复跑
+`wc -w` → **133**（正文 96，仍 ≤200），`./check-upstream.sh` → 三条 OK（bd +
+superpowers:writing-plans + superpowers:test-driven-development），exit 0，无 UNREGISTERED。
