@@ -9,4 +9,5 @@ afk-loop|cli|bd|bd|-|2026-08-30
 
 pipeline|skill|superpowers:writing-plans|~/.agents/skills/superpowers/writing-plans/SKILL.md|sha256:90056bad3d5f196fa7c9fec0ffe592e6d9c86bc983e406642a51d1a4198b7024|2026-08-30
 pipeline|skill|superpowers:test-driven-development|~/.agents/skills/superpowers/test-driven-development/SKILL.md|sha256:7dee67b4af6bdccc7a914ca34533184d64592d0f5b23aeae631538168db14994|2026-08-30
+dual-review|skill|review|~/.claude/skills/review/SKILL.md|sha256:02bbe1aba19421162ac0de7f01556d24495d94814279c3f919099b80e773f329|2026-08-30
 # deploy-prod 为项目级 skill（各项目自带），不做全局漂移检测
