@@ -1,0 +1,5 @@
+# 引用方|类型(skill|cli)|名称|路径或命令|登记hash|登记日期
+# skill 类 hash = sha256:<上游 SKILL.md 的 sha256sum>；cli 类 hash 填 "-"
+# watch: https://github.com/mattpocock/skills  grill-alignment 的协议灵感源，人工评估吸收
+# watch: superpowers 更新  TDD/writing-plans 引用语义
+pipeline|cli|bd|bd|-|2026-08-30

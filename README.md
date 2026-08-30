@@ -1,0 +1,67 @@
+# pipeline-skills
+
+A cross-project skills repository that codifies a HITL-at-edges delivery
+pipeline: humans engage only at the two ends — alignment (grilling the
+requirements until every decision point has an owner) and review (dual-axis
+spec/standards scrutiny) — while the middle of the pipeline runs by slice
+autonomy. Each vertical slice is classified as HITL (human-in-the-loop,
+paired worktree + TDD) or AFK (unattended Ralph-style loop with strict
+escalation conditions and red-line paths), because billing/data red lines
+concentrate in a few modules: within one task, "change the billing formula"
+is HITL while "add missing tests" can go AFK. Task tracking is beads-first
+(`bd ready` / `bd create`), branches are managed in worktrees with
+`--no-ff` merges, and every session ends with a handoff file.
+
+This is a **thin methodology layer**: it only contains the AFK increment
+and its own disciplines. Capabilities that already exist in
+[superpowers](https://github.com/obra/superpowers) or gstack are referenced,
+never rewritten. See [METHODOLOGY.md](METHODOLOGY.md) for the full
+eight-ring pipeline (Chinese), degradation rules, and the ring-to-skill
+mapping table.
+
+## Skills
+
+| # | Skill | Purpose |
+|---|-------|---------|
+| 1 | `pipeline` | Router entry point: given the current state, says which skill to read next; owns the degradation rules |
+| 2 | `grill-alignment` | Grilling protocol: question-by-question alignment, no answering for the user, termination conditions, decision record |
+| 3 | `slicing-tickets` | Slices specs into vertical slices: independently verifiable, acceptance criteria, HITL/AFK labels with rationale, dependency order, `bd create` |
+| 4 | `afk-loop` | Ralph-style unattended executor: implement → test → fix on failure → commit on green, with escalation conditions and red-line paths |
+| 5 | `dual-review` | Dual-axis review: Spec axis (diff satisfies every acceptance criterion) + Standards axis, chained with gstack `review` |
+| 6 | `worktree-discipline` | Branch discipline: never commit directly to main/develop, worktree naming, `--no-ff` merges, cleanup, beads state transitions |
+| 7 | `session-handoff` | Handoff file: done / in-progress / decisions / next steps for the next session |
+| 8 | `context-budget` | Context budget: keep the main session lean, delegate exploration to subagents, when to start a fresh session |
+| 9 | `upstream-sync` | Upstream drift response: interpret drift reports, judge blast radius, mark skills for re-testing, update the lock |
+
+## Install
+
+```bash
+./install.sh
+```
+
+Idempotent: symlinks every `skills/<name>/` (that contains a `SKILL.md`)
+into `~/.agents/skills/<name>`, and also into `~/.claude/skills/<name>`
+when `~/.claude` exists. Symlinks, not copies — this repository stays the
+single source of truth. Existing non-symlink entries are never overwritten.
+Remove with `./uninstall.sh` (only symlinks pointing back into this
+repository's `skills/` are removed).
+
+## Upstream drift
+
+`upstream.lock` registers every upstream reference
+(`consumer|type|name|path-or-command|hash|date`); `./check-upstream.sh`
+verifies existence and hashes and warns about unregistered references.
+Exit code is non-zero when any entry is MISSING or CHANGED. Drift is
+handled by the `upstream-sync` skill — never blindly refresh a hash.
+
+## Relationship to superpowers / gstack
+
+- **Reference, don't rewrite.** Spec writing leans on superpowers
+  `writing-plans`; HITL implementation leans on the superpowers TDD series;
+  release goes through gstack `deploy-prod`; dual-review chains the gstack
+  `review` structural scan.
+- **Complementary, not competing.** This repository adds what neither
+  provides: the grilling protocol, slice-level HITL/AFK classification,
+  the unattended loop with escalation, handoff and context-budget
+  disciplines, and the upstream drift registry that keeps the thin-layer
+  references honest.
